@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Vinilos" />
+  <meta name="theme-color" content="#181b22" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <title>Archivo de Vinilos</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer>
+</script>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #222631;
+      --border: #2e3442;
+      --text: #f1f3f7;
+      --muted: #9aa3b2;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --ok: #10b981;
+      --tag-bg: #262b38;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.65rem; }
+
+    .vinyl-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, var(--accent) 0 18%, #111 19% 32%, #2a2f3a 33% 35%, #14171f 36% 100%);
+      border: 2px solid #3c4354;
+      flex-shrink: 0;
+    }
+
+    h1 { font-size: 1.18rem; margin: 0; }
+    .stats { font-size: 0.82rem; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+
+    button, .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+
+    button:hover, .btn:hover { border-color: #4b556b; background: #2a2f3d; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-warn {
+      background: var(--warn-bg);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+    }
+
+    .btn-ok {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    main { max-width: 1320px; margin: 1rem auto; padding: 0 1rem 3rem; }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .tab-btn { flex: 1; }
+    @media (min-width: 601px) { .tab-btn { flex: initial; } }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+      gap: 0.65rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (max-width: 1024px) { .toolbar { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 600px) {
+      .toolbar { grid-template-columns: 1fr; }
+      .actions { width: 100%; }
+      .actions > button.btn-primary { flex: 1 1 100%; }
+      .actions > button:not(.btn-primary), .actions > a.btn { flex: 1 1 calc(50% - 0.25rem); font-size: 0.8rem; padding: 0.45rem 0.6rem; }
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.58rem 0.78rem;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.1rem;
+    }
+
+    @media (max-width: 420px) {
+      .grid { grid-template-columns: 1fr; gap: 0.9rem; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover { border-color: #464f63; transform: translateY(-2px); }
+    .card.loaned { border-color: rgba(245, 158, 11, 0.55); }
+
+    .cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #12141a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cover-wrap img { width: 100%; height: 100%; object-fit: cover; }
+
+    .cover-placeholder {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle at center, var(--accent) 0 16%, #161920 17% 32%, #2c3240 33% 35%, #161920 36% 100%);
+      border: 3px solid #2e3442;
+      opacity: 0.7;
+    }
+
+    .badge-status {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: max-content;
+      min-width: max-content;
+      max-width: calc(100% - 16px);
+      padding: 0.28rem 0.65rem;
+      border-radius: 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1.25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.08rem;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    .badge-status.badge-centered {
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+    }
+    .badge-line-1 {
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .badge-line-2 {
+      font-size: 0.64rem;
+      font-weight: 700;
+      opacity: 0.94;
+      white-space: nowrap;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+    }
+    .card-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-footer {
+      margin-top: auto;
+    }
+
+    .badge-shelf { background: rgba(16, 185, 129, 0.9); color: #052e22; }
+    .badge-loaned { background: rgba(245, 158, 11, 0.95); color: #271500; }
+        .card.requested { border-color: rgba(59, 130, 246, 0.65); }
+    .card.prepared { border-color: rgba(168, 85, 247, 0.65); }
+    .badge-requested { background: rgba(59, 130, 246, 0.95); color: #fff; }
+    .badge-prepared { background: rgba(168, 85, 247, 0.95); color: #fff; }
+    .shared-pickup-slot {
+      width: 100%;
+      margin-top: 0.55rem;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .card-bottom-actions {
+      margin-top: auto;
+      padding-top: 0.65rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .pickup-blink-label {
+      width: 90%;
+      text-align: center;
+      padding: 0.42rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f3e8ff;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.22);
+      animation: pickupGentleBlink 4.2s ease-in-out infinite;
+    }
+    @keyframes pickupGentleBlink {
+      0%, 100% {
+        opacity: 0.36;
+        box-shadow: 0 0 6px rgba(168, 85, 247, 0.10);
+      }
+      50% {
+        opacity: 1;
+        box-shadow: 0 0 16px rgba(192, 132, 252, 0.42);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pickup-blink-label {
+        animation: none;
+        opacity: 0.9;
+      }
+    }
+    .prep-banner {
+      margin-top: 0.55rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 7px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .prep-banner.is-prepared {
+      background: rgba(168, 85, 247, 0.14);
+      border-color: rgba(168, 85, 247, 0.45);
+      color: #d8b4fe;
+    }
+    .guest-request-bar {
+      display: flex;
+      gap: 0.55rem;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+    .guest-status-line {
+      font-size: 0.82rem;
+      color: #93c5fd;
+      text-align: center;
+    }
+    .btn-review-amber {
+      background: rgba(245, 158, 11, 0.95) !important;
+      border-color: rgba(245, 158, 11, 0.95) !important;
+      color: #271500 !important;
+      font-weight: 700;
+    }
+    .btn-review-amber:hover {
+      background: #d97706 !important;
+      border-color: #d97706 !important;
+      color: #1c1000 !important;
+    }
+    .lower-flow {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding-top: 0.35rem;
+      padding-bottom: 0;
+    }
+    .lower-flow.is-single-desc {
+      justify-content: center;
+      padding-bottom: 0.35rem;
+    }
+    .editorial-stack {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .editorial-stack.has-review .disc-description {
+      margin-top: auto !important;
+      margin-bottom: auto !important;
+    }
+    .editorial-stack.has-review .borrower-quote-box {
+      margin-top: auto !important;
+      margin-bottom: 0 !important;
+    }
+    .editorial-stack.only-description {
+      flex: 0 0 auto;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .editorial-stack .disc-description,
+    .editorial-stack .borrower-quote-box {
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+    }
+    .btn-prepare-violet {
+      background: rgba(168, 85, 247, 0.22) !important;
+      border: 1px solid rgba(168, 85, 247, 0.65) !important;
+      color: #e9d5ff !important;
+      font-weight: 700;
+    }
+    .btn-prepare-violet:hover {
+      background: rgba(168, 85, 247, 0.36) !important;
+      border-color: rgba(192, 132, 252, 0.85) !important;
+      color: #f3e8ff !important;
+    }
+    .btn-return-green {
+      background: rgba(16, 185, 129, 0.20) !important;
+      border: 1px solid rgba(16, 185, 129, 0.60) !important;
+      color: #6ee7b7 !important;
+      font-weight: 700;
+    }
+    .btn-return-green:hover {
+      background: rgba(16, 185, 129, 0.34) !important;
+      border-color: rgba(52, 211, 153, 0.85) !important;
+      color: #a7f3d0 !important;
+    }
+    .btn-request-green {
+      background: #16a34a !important;
+      border-color: #15803d !important;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+    .btn-request-green:hover {
+      background: #15803d !important;
+    }
+    .btn-cancel-red {
+      background: #dc2626 !important;
+      border-color: #b91c1c !important;
+      color: #ffffff !important;
+      font-weight: 700;
+    }
+    .btn-cancel-red:hover {
+      background: #b91c1c !important;
+    }
+    .guest-request-bar select, .guest-request-bar input {
+      flex: 1;
+      min-width: 120px;
+      padding: 0.35rem 0.5rem;
+      font-size: 0.8rem;
+      background: #12151c;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+        .borrower-quote-box {
+      margin-top: 0.65rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 3px solid #f59e0b;
+      border-top: 1px solid rgba(245, 158, 11, 0.22);
+      border-right: 1px solid rgba(245, 158, 11, 0.22);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.22);
+      font-size: 0.83rem;
+      color: #fde68a;
+    }
+    .borrower-quote-text {
+      font-style: italic;
+      line-height: 1.4;
+      color: #fef3c7;
+    }
+    .borrower-quote-meta {
+      margin-top: 0.35rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: #fcd34d;
+    }
+    .review-editor-box {
+      margin-top: 0.55rem;
+      padding: 0.55rem;
+      border-radius: 7px;
+      background: #12151d;
+      border: 1px solid var(--border);
+      width: 100%;
+    }
+    .review-editor-box textarea {
+      width: 100%;
+      min-height: 68px;
+      resize: vertical;
+      padding: 0.45rem 0.55rem;
+      font-size: 0.82rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0d1017;
+      color: var(--text);
+    }
+    .review-editor-footer {
+      margin-top: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+    .review-counter {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .review-counter.warn {
+      color: #f87171;
+    }
+    .badge-wish, .badge-wish-baja { background: rgba(99, 102, 241, 0.92); color: #fff; }
+    .badge-wish-media { background: rgba(234, 179, 8, 0.95); color: #111827; font-weight: 700; }
+    .badge-wish-alta { background: rgba(239, 68, 68, 0.92); color: #fff; }
+
+    .badge-format {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(15, 17, 21, 0.85);
+      border: 1px solid var(--border);
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-discogs-link {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(15, 17, 21, 0.88);
+      border: 1px solid #4b556b;
+      color: #f1f3f7;
+      text-decoration: none;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .badge-discogs-link:hover { border-color: var(--accent); color: #fff; }
+
+    .card-body { padding: 0.95rem; flex: 1; display: flex; flex-direction: column; gap: 0.42rem; }
+    .band { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); font-weight: 700; }
+    .title { font-size: 1.08rem; font-weight: 700; margin: 0; }
+    .meta { font-size: 0.82rem; color: var(--muted); }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.2rem; }
+    .tag {
+      background: var(--tag-bg);
+      border: 1px solid #353c4d;
+      color: #d6dce8;
+      font-size: 0.74rem;
+      padding: 0.18rem 0.5rem;
+      border-radius: 6px;
+    }
+
+    .extras-detail {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      border-left: 2px solid #475569;
+    }
+
+    .disc-description {
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      background: rgba(225, 29, 72, 0.06);
+      padding: 0.5rem 0.65rem;
+      border-radius: 6px;
+      border-left: 2px solid var(--accent);
+      margin-top: 0.15rem;
+    }
+
+    .loan-box {
+      background: var(--warn-bg);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.83rem;
+      margin-top: auto !important;
+      margin-bottom: 0 !important;
+    }
+    .loan-box strong { color: #fbbf24; }
+
+    .card-footer {
+      padding: 0.7rem 0.95rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.45rem;
+      background: rgba(0, 0, 0, 0.15);
+    }
+
+    .card-footer > button { flex: 1 1 auto; }
+
+    .black-cover-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 9999;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+    .sample-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem;
+      z-index: 80;
+    }
+    .sample-modal-backdrop.open {
+      display: flex;
+    }
+    .sample-modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .sample-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .sample-track-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding-right: 0.15rem;
+    }
+    .sample-track-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+    .sample-track-item.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 0.75rem;
+      z-index: 50;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 740px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 1.15rem;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 601px) {
+      .modal-backdrop { align-items: flex-start; padding: 1.5rem 1rem; }
+      .modal { padding: 1.5rem; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.12rem; }
+
+    .discogs-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .discogs-search-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .discogs-search-row > input { flex: 1 1 170px; }
+    .discogs-search-row > button { flex: 1 1 calc(50% - 0.25rem); }
+    @media (min-width: 601px) {
+      .discogs-search-row > button { flex: 0 0 auto; }
+    }
+
+    .scanner-box {
+      display: none;
+      margin-top: 0.65rem;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+    .scanner-box video { width: 100%; max-height: 240px; object-fit: cover; display: block; }
+
+    .discogs-results {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 250px;
+      overflow-y: auto;
+      margin-top: 0.65rem;
+    }
+
+    .discogs-item {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.83rem;
+    }
+    .discogs-item img { width: 44px; height: 44px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+
+    .dup-badge {
+      display: inline-block;
+      margin-top: 0.2rem;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(225, 29, 72, 0.2);
+      border: 1px solid rgba(225, 29, 72, 0.5);
+      color: #fda4af;
+    }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.3rem; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.45rem;
+      background: var(--bg);
+      padding: 0.65rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] { width: auto; accent-color: var(--accent); flex-shrink: 0; }
+
+    .loan-section {
+      background: rgba(245, 158, 11, 0.07);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 0.8rem;
+      border-radius: 10px;
+    }
+
+    .history-list { margin-top: 0.4rem; font-size: 0.8rem; color: var(--muted); padding-left: 1.1rem; }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.45rem 0.65rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      margin-bottom: 0.4rem;
+      font-size: 0.88rem;
+    }
+
+    .share-banner {
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #c7d2fe;
+      padding: 0.6rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3.5rem 1rem;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+{% if not shared_mode %}
+<div class="black-cover-overlay" id="blackCoverOverlay" onclick="handleCornerUnlock(event)"></div>
+{% endif %}
+
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="vinyl-icon"></div>
+      <div>
+        <h1>Archivo de Vinilos</h1>
+        <div class="stats" id="statsText">Cargando...</div>
+      </div>
+    </div>
+    {% if not shared_mode %}
+    <div class="actions">
+      <button class="btn-primary" id="mainAddBtn" onclick="openPrimaryModal()">+ Añadir vinilo</button>
+      <button onclick="openShareModal()">Compartir enlace</button>
+      <button onclick="openStatsModal()">Estadísticas</button>
+      <a class="btn" href="/api/export/csv">CSV</a>
+      <a class="btn" href="/api/export/json">JSON</a>
+      <button onclick="document.getElementById('importFile').click()">Importar JSON</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+    </div>
+    {% endif %}
+  </div>
+</header>
+
+<main>
+  {% if shared_mode %}
+  <div class="share-banner">
+    Vista compartida en modo <strong>solo lectura</strong>: puedes consultar los discos, ediciones, extras y estado de préstamo.
+  </div>
+  {% else %}
+  <div class="tabs">
+    <button class="tab-btn active" id="tabCollection" onclick="window.location.reload()">Mi Colección</button>
+    <button class="tab-btn" id="tabWishlist" onclick="switchTab('wishlist')">Lista de deseos (<span id="wishCount">0</span>)</button>
+  </div>
+  {% endif %}
+
+  <div id="collectionView">
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Buscar banda, álbum, sello, matriz, extra o prestado a..." oninput="renderCollection()" />
+      <select id="filterStatus" onchange="renderCollection()">
+        <option value="all">Todos los estados</option>
+        <option value="EN CASA">EN CASA</option>
+        <option value="PEDIDO">PEDIDO</option>
+        <option value="PREPARADO">PREPARADO</option>
+        <option value="PRESTADO">PRESTADO</option>
+      </select>
+      <select id="filterFormat" onchange="renderCollection()">
+        <option value="all">Todos los formatos</option>
+        <option value="LP">LP (12")</option>
+        <option value="2xLP">Doble LP (2xLP)</option>
+        <option value="Gatefold">Gatefold</option>
+        <option value="Picture Disc">Picture Disc</option>
+        <option value="12&quot;">Maxi 12"</option>
+        <option value="7&quot;">Single 7"</option>
+        <option value="Box Set">Box Set</option>
+      </select>
+      <select id="filterExtra" onchange="renderCollection()">
+        <option value="all">Cualquier contenido extra</option>
+        <option value="Póster">Con Póster</option>
+        <option value="Cómic">Con Cómic</option>
+        <option value="Insert / Letras">Con Insert / Letras</option>
+        <option value="Funda interior impresa">Funda interior impresa</option>
+        <option value="Pegatina / Parche">Pegatina / Parche</option>
+        <option value="CD / Descarga">CD / Descarga</option>
+      </select>
+      <select id="sortOrder" onchange="renderCollection()">
+        <option value="recent">Orden: Más recientes</option>
+        <option value="band_asc">Banda (A - Z)</option>
+        <option value="year_asc">Año (Antiguos primero)</option>
+        <option value="year_desc">Año (Nuevos primero)</option>
+        <option value="loan_oldest">Préstamos más antiguos</option>
+      </select>
+    </div>
+    <div id="vinylGrid" class="grid"></div>
+  </div>
+
+  {% if not shared_mode %}
+  <div id="wishlistView" style="display:none;">
+    <div class="toolbar" style="grid-template-columns: 2fr 1fr;">
+      <input type="text" id="wishSearch" placeholder="Buscar en tu lista de deseos por banda, álbum, sello o notas..." oninput="renderWishlist()" />
+      <select id="wishPriority" onchange="renderWishlist()">
+        <option value="all">Todas las prioridades</option>
+        <option value="Alta">Prioridad Alta</option>
+        <option value="Media">Prioridad Media</option>
+        <option value="Baja">Prioridad Baja</option>
+      </select>
+    </div>
+    <div id="wishlistGrid" class="grid"></div>
+  </div>
+  {% endif %}
+</main>
+
+{% if not shared_mode %}
+<!-- MODAL COLECCIÓN -->
+<div class="modal-backdrop" id="vinylModal">
+  <div class="modal" id="vinylModalBox">
+    <div class="modal-header" id="vinylModalTop">
+      <h2 id="vinylModalTitle">Añadir Vinilo</h2>
+      <button onclick="closeModal('vinylModal')">✕</button>
+    </div>
+
+    <div class="discogs-box">
+      <label>Autocompletar desde Discogs (escanea código de barras o busca texto)</label>
+      <div class="discogs-search-row">
+        <input type="text" id="discogsBarcode" placeholder="Código de barras (ej. 078167...)" onkeydown="if(event.key==='Enter'){event.preventDefault();searchDiscogs('vinyl');}" />
+        <input type="text" id="discogsQuery" placeholder="O banda + álbum (ej. Helstar Burning Star)" onkeydown="if(event.key==='Enter'){event.preventDefault();searchDiscogs('vinyl');}" />
+        <button type="button" onclick="toggleScanner('vinyl')">Escanear</button>
+        <button type="button" class="btn-primary" onclick="searchDiscogs('vinyl')">Buscar</button>
+      </div>
+      <div id="scannerBoxVinyl" class="scanner-box">
+        <div id="qrReaderVinyl" style="width:100%;"></div>
+        <video id="scannerVideoVinyl" playsinline muted style="display:none;"></video>
+        <div style="padding:0.4rem 0.6rem; display:flex; justify-content:space-between; align-items:center; background:#111;">
+          <span class="meta" id="scannerStatusVinyl">Apunta al código de barras...</span>
+          <button type="button" onclick="stopScanner()">Cerrar cámara</button>
+        </div>
+      </div>
+      <div id="discogsResultsVinyl" class="discogs-results" style="display:none;"></div>
+    </div>
+
+    <form id="vinylForm" onsubmit="saveVinyl(event)">
+      <input type="hidden" id="vinylId" />
+      <input type="hidden" id="discogs_id" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Banda / Artista *</label>
+          <input type="text" id="band" required placeholder="Ej. Helstar" />
+        </div>
+        <div class="form-group">
+          <label>Título del álbum *</label>
+          <input type="text" id="title" required placeholder="Ej. Burning Star" />
+        </div>
+        <div class="form-group">
+          <label>Año</label>
+          <input type="text" id="year" placeholder="Ej. 1984" />
+        </div>
+        <div class="form-group">
+          <label>Sello discográfico</label>
+          <input type="text" id="label" placeholder="Ej. Combat Records" />
+        </div>
+        <div class="form-group">
+          <label>Edición / País / Catálogo</label>
+          <input type="text" id="edition" placeholder="Ej. USA 1ª ed. · Flag 12" />
+        </div>
+        <div class="form-group">
+          <label>Color / Gramaje vinilo</label>
+          <input type="text" id="pressing_color" placeholder="Ej. Negro 180g / Rojo splatter" />
+        </div>
+        <div class="form-group">
+          <label>Matriz / Runout (grabado en el vinilo)</label>
+          <input type="text" id="matrix_runout" placeholder="Ej. FLAG-12-A1 / MPO" />
+        </div>
+        <div class="form-group">
+          <label>Velocidad</label>
+          <select id="speed">
+            <option value="33⅓ RPM" selected>33⅓ RPM</option>
+            <option value="45 RPM">45 RPM</option>
+            <option value="78 RPM">78 RPM</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Formato</label>
+          <select id="format">
+            <option value="LP">LP (12")</option>
+            <option value="2xLP">Doble LP (2xLP)</option>
+            <option value="Gatefold">Gatefold</option>
+            <option value="Picture Disc">Picture Disc</option>
+            <option value="12&quot;">Maxi 12"</option>
+            <option value="7&quot;">Single 7"</option>
+            <option value="Box Set">Box Set</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Estado (Disco / Carpeta)</label>
+          <select id="condition">
+            <option value="M (Mint)">M (Precintado / Nuevo)</option>
+            <option value="NM (Near Mint)" selected>NM (Como nuevo)</option>
+            <option value="VG+ (Very Good Plus)">VG+ (Muy bueno)</option>
+            <option value="VG (Very Good)">VG (Bueno, con uso)</option>
+            <option value="G (Good)">G (Batallado)</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Género / Estilo</label>
+          <input type="text" id="genre" placeholder="Ej. Heavy / Thrash / Speed Metal" />
+        </div>
+
+        <div class="form-group full">
+          <label>Portada (URL externa —se guardará copia local— o sube foto)</label>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <input type="text" id="cover_url" placeholder="https://... o sube archivo ->" style="flex:1 1 200px;" />
+            <button type="button" onclick="document.getElementById('coverFile').click()">Subir foto</button>
+            <input type="file" id="coverFile" accept="image/*" style="display:none" onchange="uploadCover(event, 'cover_url')" />
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label>¿Qué incluye dentro el vinilo?</label>
+          <div class="checkbox-grid" id="extrasCheckboxes">
+            <label class="check-item"><input type="checkbox" value="Póster" /> Póster</label>
+            <label class="check-item"><input type="checkbox" value="Cómic" /> Cómic / Libreto</label>
+            <label class="check-item"><input type="checkbox" value="Insert / Letras" /> Insert / Letras</label>
+            <label class="check-item"><input type="checkbox" value="Funda interior impresa" /> Funda interior impresa</label>
+            <label class="check-item"><input type="checkbox" value="Pegatina / Parche" /> Pegatina / Parche</label>
+            <label class="check-item"><input type="checkbox" value="Postal / Foto" /> Postal / Foto</label>
+            <label class="check-item"><input type="checkbox" value="CD / Descarga" /> CD / Código descarga</label>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label>Detalle exacto de lo que va dentro (tamaño póster, páginas cómic, etc.)</label>
+          <input type="text" id="extras_detail" placeholder="Ej. Póster desplegable + cómic de 12 páginas" />
+        </div>
+
+        <div class="form-group full loan-section">
+          <div class="form-grid" style="margin-bottom:0.65rem;">
+            <div class="form-group">
+              <label>Estado del vinilo</label>
+              <select id="vinyl_status" onchange="onVinylStatusChange()">
+                <option value="EN CASA">EN CASA</option>
+                <option value="PEDIDO">PEDIDO</option>
+                <option value="PREPARADO">PREPARADO</option>
+                <option value="PRESTADO">PRESTADO</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Peticionario (Pedido / Preparado)</label>
+              <input type="text" id="requester" placeholder="Ej. Javi Zapata" />
+            </div>
+          </div>
+          <label class="check-item" style="font-size:0.95rem; font-weight:700; color:#fbbf24; display:none;">
+            <input type="checkbox" id="is_loaned" onchange="toggleLoanFields()" />
+            Este vinilo está actualmente PRESTADO
+          </label>
+          <div id="loanFields" style="display:none; margin-top:0.8rem;" class="form-grid">
+            <div class="form-group">
+              <label>¿A quién se lo has prestado? *</label>
+              <input type="text" id="borrower" placeholder="Nombre de la persona" />
+            </div>
+            <div class="form-group">
+              <label>Fecha de préstamo</label>
+              <input type="date" id="loan_date" />
+            </div>
+            <div class="form-group full">
+              <label>¿Qué entregaste exactamente? (Póster, cómic, solo disco...)</label>
+              <input type="text" id="lent_items" placeholder="Ej. Solo el LP; el póster y el cómic se quedaron en casa" />
+            </div>
+          </div>
+          <div id="loanHistoryBox" style="display:none; margin-top:0.75rem;">
+            <label>Historial de préstamos anteriores:</label>
+            <ul class="history-list" id="loanHistoryList"></ul>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label>Descripción breve del disco en castellano</label>
+            <button type="button" style="padding:0.2rem 0.55rem; font-size:0.75rem;" onclick="fetchAndFillSummary('vinyl', true)">Buscar reseña en castellano</button>
+          </div>
+          <textarea id="notes" rows="3" placeholder="Se rellena automáticamente con una descripción breve del disco en español..."></textarea>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.25rem; flex-wrap:wrap;">
+        <button type="button" onclick="closeModal('vinylModal')">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar vinilo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL LISTA DE DESEOS -->
+<div class="modal-backdrop" id="wishModal">
+  <div class="modal" id="wishModalBox">
+    <div class="modal-header" id="wishModalTop">
+      <h2 id="wishModalTitle">Añadir a Lista de Deseos</h2>
+      <button onclick="closeModal('wishModal')">✕</button>
+    </div>
+
+    <div class="discogs-box">
+      <label>Buscar en Discogs (escáner o texto)</label>
+      <div class="discogs-search-row">
+        <input type="text" id="wishBarcode" placeholder="Código de barras" onkeydown="if(event.key==='Enter'){event.preventDefault();searchDiscogs('wish');}" />
+        <input type="text" id="wishQuery" placeholder="Banda + álbum" onkeydown="if(event.key==='Enter'){event.preventDefault();searchDiscogs('wish');}" />
+        <button type="button" onclick="toggleScanner('wish')">Escanear</button>
+        <button type="button" class="btn-primary" onclick="searchDiscogs('wish')">Buscar</button>
+      </div>
+      <div id="scannerBoxWish" class="scanner-box">
+        <div id="qrReaderWish" style="width:100%;"></div>
+        <video id="scannerVideoWish" playsinline muted style="display:none;"></video>
+        <div style="padding:0.4rem 0.6rem; display:flex; justify-content:space-between; align-items:center; background:#111;">
+          <span class="meta" id="scannerStatusWish">Apunta al código de barras...</span>
+          <button type="button" onclick="stopScanner()">Cerrar cámara</button>
+        </div>
+      </div>
+      <div id="discogsResultsWish" class="discogs-results" style="display:none;"></div>
+    </div>
+
+    <form id="wishForm" onsubmit="saveWish(event)">
+      <input type="hidden" id="wishId" />
+      <input type="hidden" id="w_discogs_id" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Banda / Artista *</label>
+          <input type="text" id="w_band" required />
+        </div>
+        <div class="form-group">
+          <label>Título del álbum *</label>
+          <input type="text" id="w_title" required />
+        </div>
+        <div class="form-group">
+          <label>Año</label>
+          <input type="text" id="w_year" />
+        </div>
+        <div class="form-group">
+          <label>Sello</label>
+          <input type="text" id="w_label" />
+        </div>
+        <div class="form-group">
+          <label>Edición deseada</label>
+          <input type="text" id="w_edition" placeholder="Ej. 1ª edición 1989, vinilo color..." />
+        </div>
+        <div class="form-group">
+          <label>Prioridad</label>
+          <select id="w_priority">
+            <option value="Alta">Alta</option>
+            <option value="Media" selected>Media</option>
+            <option value="Baja">Baja</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Formato</label>
+          <select id="w_format">
+            <option value="LP">LP (12")</option>
+            <option value="2xLP">Doble LP (2xLP)</option>
+            <option value="Gatefold">Gatefold</option>
+            <option value="7&quot;">Single 7"</option>
+            <option value="Box Set">Box Set</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Precio objetivo (€)</label>
+          <input type="text" id="w_price" placeholder="Ej. 25 €" />
+        </div>
+        <div class="form-group full">
+          <label>Portada (URL)</label>
+          <input type="text" id="w_cover" placeholder="https://..." />
+        </div>
+        <div class="form-group full">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label>Descripción breve del disco en castellano</label>
+            <button type="button" style="padding:0.2rem 0.55rem; font-size:0.75rem;" onclick="fetchAndFillSummary('wish', true)">Buscar reseña en castellano</button>
+          </div>
+          <textarea id="w_notes" rows="3"></textarea>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.2rem; flex-wrap:wrap;">
+        <button type="button" onclick="closeModal('wishModal')">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar en deseos</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL COMPARTIR ENLACE -->
+<div class="modal-backdrop" id="shareModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Compartir Catálogo (Solo lectura)</h2>
+      <button onclick="closeModal('shareModal')">✕</button>
+    </div>
+    <p class="meta" style="margin-top:0;">
+      Cualquier persona con este enlace podrá consultar todos tus vinilos, sus ediciones, extras incluidos y si están prestados o en estantería, sin poder editar ni borrar nada.
+    </p>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin:0.8rem 0;">
+      <input type="text" id="shareLinkInput" readonly style="flex:1 1 260px;" />
+      <button type="button" class="btn-primary" onclick="copyShareLink()">Copiar enlace</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-top:1rem;">
+      <span class="meta" id="shareCopyStatus"></span>
+      <button type="button" class="btn-warn" onclick="regenerateShareLink()">Generar nuevo enlace (revocar anterior)</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ESTADÍSTICAS -->
+<div class="modal-backdrop" id="statsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Estadísticas de la Colección</h2>
+      <button onclick="closeModal('statsModal')">✕</button>
+    </div>
+    <div id="statsContent">Cargando...</div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+  const SHARED_MODE = {{ 'true' if shared_mode else 'false' }};
+  const SHARE_TOKEN = {{ share_token | tojson }};
+  let vinyls = [];
+  let wishlist = [];
+  let currentTab = 'collection';
+  let activeStream = null;
+  let scanTimer = null;
+  let html5QrScanner = null;
+
+  async function init() {
+    if (SHARED_MODE) {
+      await fetchVinyls();
+    } else {
+      await Promise.all([fetchVinyls(), fetchWishlist()]);
+    }
+  }
+
+  function scrollModalToTop(backdropId) {
+    const backdrop = document.getElementById(backdropId);
+    if (!backdrop) return;
+    backdrop.scrollTop = 0;
+    const innerModal = backdrop.querySelector('.modal');
+    if (innerModal) innerModal.scrollTop = 0;
+    const header = backdrop.querySelector('.modal-header');
+    if (header) header.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
+  async function fetchAndFillSummary(mode, overwrite = false) {
+    const band = document.getElementById(mode === 'vinyl' ? 'band' : 'w_band').value.trim();
+    const title = document.getElementById(mode === 'vinyl' ? 'title' : 'w_title').value.trim();
+    const discogsId = document.getElementById(mode === 'vinyl' ? 'discogs_id' : 'w_discogs_id').value.trim();
+    const notesEl = document.getElementById(mode === 'vinyl' ? 'notes' : 'w_notes');
+    if (!title || !band) {
+      if (overwrite) alert("Indica tanto la banda como el título del álbum para buscar una reseña exacta.");
+      return;
+    }
+    if (!overwrite && notesEl.value.trim()) return;
+
+    const prevVal = notesEl.value;
+    if (overwrite) notesEl.value = "Buscando descripción breve en castellano...";
+    try {
+      const params = new URLSearchParams({ band, title, discogs_id: discogsId });
+      const res = await fetch(`/api/album-summary?${params.toString()}`);
+      const data = await res.json();
+      if (data.summary && (overwrite || !notesEl.value.trim() || notesEl.value.startsWith("Buscando"))) {
+        notesEl.value = data.summary;
+      } else if (overwrite) {
+        notesEl.value = prevVal;
+      }
+    } catch {
+      if (overwrite) notesEl.value = prevVal;
+    }
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('tabCollection').classList.toggle('active', tab === 'collection');
+    document.getElementById('tabWishlist').classList.toggle('active', tab === 'wishlist');
+    document.getElementById('collectionView').style.display = tab === 'collection' ? 'block' : 'none';
+    document.getElementById('wishlistView').style.display = tab === 'wishlist' ? 'block' : 'none';
+    document.getElementById('mainAddBtn').textContent = tab === 'collection' ? '+ Añadir vinilo' : '+ Añadir a deseos';
+  }
+
+  function openPrimaryModal() {
+    if (currentTab === 'collection') openVinylModal();
+    else openWishModal();
+  }
+
+  async function fetchVinyls() {
+    const endpoint = SHARED_MODE ? `/api/public/${encodeURIComponent(SHARE_TOKEN)}/vinyls` : '/api/vinyls';
+    const res = await fetch(endpoint);
+    vinyls = await res.json();
+    renderCollection();
+  }
+
+  async function fetchWishlist() {
+    const res = await fetch('/api/wishlist');
+    wishlist = await res.json();
+    document.getElementById('wishCount').textContent = wishlist.length;
+    renderWishlist();
+  }
+
+  function parseEsDateToMs(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return null;
+    let m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?$/);
+    if (m) {
+      const day = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10) - 1;
+      const year = parseInt(m[3], 10);
+      const hour = m[4] ? parseInt(m[4], 10) : 0;
+      const min = m[5] ? parseInt(m[5], 10) : 0;
+      return new Date(year, month, day, hour, min, 0).getTime();
+    }
+    m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/);
+    if (m) {
+      const year = parseInt(m[1], 10);
+      const month = parseInt(m[2], 10) - 1;
+      const day = parseInt(m[3], 10);
+      const hour = m[4] ? parseInt(m[4], 10) : 0;
+      const min = m[5] ? parseInt(m[5], 10) : 0;
+      return new Date(year, month, day, hour, min, 0).getTime();
+    }
+    return null;
+  }
+
+  function formatDaysInStatus(raw) {
+    const ms = parseEsDateToMs(raw);
+    if (ms === null) return '';
+    const diffMs = Math.max(0, Date.now() - ms);
+    const days = Math.floor(diffMs / 86400000);
+    return `${days} ${days === 1 ? 'día' : 'días'}`;
+  }
+
+  function formatEsDateTime(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}:\d{2}))?/);
+    if (m) {
+      const d = `${m[3]}/${m[2]}/${m[1]}`;
+      return m[4] ? `${d} ${m[4]}` : d;
+    }
+    return s;
+  }
+
+  function formatEsDateTimeHtml(raw) {
+    const formatted = formatEsDateTime(raw);
+    if (!formatted) return '';
+    return `<span style="white-space:nowrap;">${escapeHtml(formatted)}</span>`;
+  }
+
+  function getVinylStatus(v) {
+    const st = (v.status || '').toUpperCase();
+    if (['EN CASA', 'PEDIDO', 'PREPARADO', 'PRESTADO'].includes(st)) return st;
+    return (v.loan && v.loan.is_loaned) ? 'PRESTADO' : 'EN CASA';
+  }
+
+  function renderCollection() {
+    const q = document.getElementById('searchInput').value.toLowerCase().trim();
+    const statusFilter = document.getElementById('filterStatus').value;
+    const formatFilter = document.getElementById('filterFormat').value;
+    const extraFilter = document.getElementById('filterExtra').value;
+    const sortOrder = document.getElementById('sortOrder').value;
+
+    const shelfCount = vinyls.filter(v => getVinylStatus(v) === 'EN CASA').length;
+    const requestedCount = vinyls.filter(v => getVinylStatus(v) === 'PEDIDO').length;
+    const preparedCount = vinyls.filter(v => getVinylStatus(v) === 'PREPARADO').length;
+    const loanedCount = vinyls.filter(v => getVinylStatus(v) === 'PRESTADO').length;
+    document.getElementById('statsText').textContent =
+      `${vinyls.length} vinilos · ${shelfCount} en casa · ${requestedCount} pedidos · ${preparedCount} preparados · ${loanedCount} prestados`;
+
+    let filtered = vinyls.filter(v => {
+      const st = getVinylStatus(v);
+      const isLoaned = st === 'PRESTADO';
+      if (statusFilter !== 'all' && st !== statusFilter) return false;
+      if (formatFilter !== 'all' && v.format !== formatFilter) return false;
+      if (extraFilter !== 'all' && !(v.extras || []).includes(extraFilter)) return false;
+
+      if (q) {
+        const haystack = [
+          v.band, v.title, v.year, v.label, v.edition, v.pressing_color, v.matrix_runout,
+          v.genre, (v.extras || []).join(' '), v.extras_detail, v.notes, st, v.requester || '',
+          isLoaned && v.loan ? v.loan.borrower : '', isLoaned && v.loan ? v.loan.lent_items : ''
+        ].join(' ').toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const statusRank = {
+      'PEDIDO': 0,
+      'PREPARADO': 1,
+      'PRESTADO': 2,
+      'EN CASA': 3
+    };
+
+    function getAgeMs(v) {
+      const raw = v.status_updated_at || (v.loan && v.loan.date) || v.created_at || '';
+      const ms = parseEsDateToMs(raw);
+      return ms !== null ? ms : Number.MAX_SAFE_INTEGER;
+    }
+
+    if (sortOrder === 'recent') {
+      filtered.sort((a, b) => {
+        const ra = statusRank[getVinylStatus(a)] ?? 99;
+        const rb = statusRank[getVinylStatus(b)] ?? 99;
+        if (ra !== rb) return ra - rb;
+        return getAgeMs(a) - getAgeMs(b);
+      });
+    } else if (sortOrder === 'band_asc') {
+      filtered.sort((a, b) => (a.band || '').localeCompare(b.band || '', 'es', { sensitivity: 'base' }));
+    } else if (sortOrder === 'year_asc') {
+      filtered.sort((a, b) => (parseInt(a.year, 10) || 9999) - (parseInt(b.year, 10) || 9999));
+    } else if (sortOrder === 'year_desc') {
+      filtered.sort((a, b) => (parseInt(b.year, 10) || 0) - (parseInt(a.year, 10) || 0));
+    } else if (sortOrder === 'loan_oldest') {
+      filtered.sort((a, b) => {
+        const la = a.loan && a.loan.is_loaned ? (a.loan.date || '9999-99-99') : 'zzzz';
+        const lb = b.loan && b.loan.is_loaned ? (b.loan.date || '9999-99-99') : 'zzzz';
+        return la.localeCompare(lb);
+      });
+    }
+
+    const grid = document.getElementById('vinylGrid');
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">No hay vinilos que coincidan con los filtros.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(v => {
+      const st = getVinylStatus(v);
+      const isLoaned = st === 'PRESTADO';
+      const requesterName = (v.requester || (v.loan && v.loan.borrower) || '').trim();
+      const rawStatusDate = v.status_updated_at || (v.loan && v.loan.date) || v.created_at || '';
+      const statusDateTime = formatEsDateTime(rawStatusDate);
+      const daysLabel = formatDaysInStatus(rawStatusDate);
+      const extrasHtml = (v.extras || []).map(e => `<span class="tag">${escapeHtml(e)}</span>`).join('');
+      const specs = [v.pressing_color, v.speed && v.speed !== '33⅓ RPM' ? v.speed : '', v.matrix_runout ? `Matriz: ${v.matrix_runout}` : ''].filter(Boolean);
+
+      let badgeClass = 'badge-shelf badge-centered';
+      let cardClass = '';
+      let line1Text = st;
+      if (st === 'PEDIDO') {
+        badgeClass = 'badge-requested badge-centered';
+        cardClass = 'requested';
+        line1Text = requesterName ? `PEDIDO · ${requesterName}` : 'PEDIDO';
+      } else if (st === 'PREPARADO') {
+        badgeClass = 'badge-prepared badge-centered';
+        cardClass = 'prepared';
+        line1Text = requesterName ? `PREPARADO · ${requesterName}` : 'PREPARADO';
+      } else if (st === 'PRESTADO') {
+        badgeClass = 'badge-loaned badge-centered';
+        cardClass = 'loaned';
+        const borrowerOrReq = ((v.loan && v.loan.borrower) || requesterName || '').trim();
+        line1Text = borrowerOrReq ? `PRESTADO · ${borrowerOrReq}` : 'PRESTADO';
+      }
+      const line2Parts = [statusDateTime, daysLabel].filter(Boolean);
+      const line2Text = line2Parts.join(' · ') || '—';
+      const badgeHtml = `<span class="badge-line-1">${escapeHtml(line1Text)}</span><span class="badge-line-2">${escapeHtml(line2Text)}</span>`;
+
+      let statusActionBtn = '';
+      if (st === 'PEDIDO') {
+        statusActionBtn = `<button class="btn-prepare-violet" style="padding:0.42rem 0.7rem; font-size:0.82rem;" onclick="setVinylStatus('${v.id}', 'PREPARADO')">Marcar Preparado</button>`;
+      } else if (st === 'PREPARADO') {
+        statusActionBtn = `<button class="btn-warn" style="padding:0.42rem 0.7rem; font-size:0.82rem;" onclick="setVinylStatus('${v.id}', 'PRESTADO')">Marcar Prestado</button>`;
+      } else if (st === 'PRESTADO') {
+        statusActionBtn = `<button class="btn-return-green" onclick="quickReturn('${v.id}')">Marcar devuelto</button>`;
+      } else {
+        statusActionBtn = `<button onclick="deleteVinyl('${v.id}')" style="color:#f87171;">Borrar</button>`;
+      }
+
+      const statusDateTimeHtml = formatEsDateTimeHtml(v.status_updated_at || (v.loan && v.loan.date) || '');
+      const hasReview = Boolean(v.borrower_review && v.borrower_review.text);
+      const footerHtml = SHARED_MODE ? `
+          <div class="card-footer" style="display:flex; flex-direction:column; gap:0.45rem; align-items:center;">
+            ${st === 'EN CASA' ? `
+              <div class="guest-request-bar">
+                <select id="reqSelect_${v.id}" onchange="onGuestRequesterChange('${v.id}')">
+                  <option value="Javi Zapata" selected>Javi Zapata</option>
+                  <option value="__custom__">Otro...</option>
+                </select>
+                <input type="text" id="reqCustom_${v.id}" placeholder="Nombre..." style="display:none;" />
+                <button class="btn-request-green" style="padding:0.38rem 0.75rem; font-size:0.82rem;" onclick="guestRequestVinyl('${v.id}', 'request')">Pedir</button>
+              </div>
+            ` : ''}
+            ${st === 'PEDIDO' ? `
+              <div class="guest-request-bar">
+                <button class="btn-cancel-red" style="padding:0.38rem 0.8rem; font-size:0.82rem;" onclick="guestRequestVinyl('${v.id}', 'cancel')">Anular Petición</button>
+              </div>
+            ` : ''}
+            ${st === 'PRESTADO' ? `
+              <div class="guest-request-bar">
+                <button type="button" class="btn-review-amber" style="padding:0.38rem 0.75rem; font-size:0.82rem;" onclick="toggleReviewEditor('${v.id}')">
+                  ${hasReview ? 'Editar reseña' : 'Dejar reseña'}
+                </button>
+                ${hasReview ? `
+                  <button type="button" class="btn-cancel-red" style="padding:0.38rem 0.7rem; font-size:0.82rem;" onclick="guestDeleteReview('${v.id}')">Eliminar</button>
+                ` : ''}
+              </div>
+              <div id="revBox_${v.id}" class="review-editor-box" style="display:none; margin-top:0.15rem;">
+                <textarea id="revInput_${v.id}" maxlength="220" oninput="updateReviewCounter('${v.id}')" placeholder="Escribe una reseña corta del disco...">${escapeHtml((v.borrower_review && v.borrower_review.text) || '')}</textarea>
+                <div class="review-editor-footer">
+                  <span id="revCount_${v.id}" class="review-counter">Quedan ${220 - String((v.borrower_review && v.borrower_review.text) || '').length} caracteres</span>
+                  <div style="display:flex; gap:0.35rem;">
+                    <button type="button" style="padding:0.3rem 0.55rem; font-size:0.78rem;" onclick="toggleReviewEditor('${v.id}', false)">Cancelar</button>
+                    <button type="button" class="btn-request-green" style="padding:0.3rem 0.65rem; font-size:0.78rem;" onclick="guestSaveReview('${v.id}')">Grabar</button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+            ${st === 'PREPARADO' ? `
+              <div class="guest-request-bar">
+                <span class="pickup-blink-label" style="width:100%;">RECOGER</span>
+              </div>
+            ` : ''}
+          </div>` : `
+          <div class="card-footer">
+            <button onclick="editVinyl('${v.id}')">Editar / Estado</button>
+            ${statusActionBtn}
+          </div>`;
+
+      return `
+        <article class="card ${cardClass}">
+          <div class="cover-wrap">
+            ${v.cover_url
+              ? `<img src="${escapeHtml(toThumbUrl(v.cover_url))}" alt="${escapeHtml(v.title)}" loading="lazy" decoding="async" />`
+              : `<div class="cover-placeholder"></div>`}
+            <span class="badge-status ${badgeClass}">${badgeHtml}</span>
+            <span class="badge-format">${escapeHtml(v.format || 'LP')}</span>
+            ${v.discogs_id ? `<a class="badge-discogs-link" href="https://www.discogs.com/release/${encodeURIComponent(v.discogs_id)}" target="_blank" rel="noopener">Discogs ↗</a>` : ''}
+          </div>
+          <div class="card-body">
+            <div class="band">${escapeHtml(v.band)}</div>
+            <h3 class="title">${escapeHtml(v.title)}</h3>
+            <div class="meta">${[v.year, v.label, v.edition].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+            ${specs.length ? `<div class="meta">${specs.map(escapeHtml).join(' · ')}</div>` : ''}
+            ${v.genre ? `<div class="meta">Estilo: ${escapeHtml(v.genre)} · ${escapeHtml(v.condition || '')}</div>` : ''}
+            ${extrasHtml ? `<div class="tags">${extrasHtml}</div>` : ''}
+            ${v.extras_detail ? `<div class="extras-detail"><strong>Interior:</strong> ${escapeHtml(v.extras_detail)}</div>` : ''}
+            ${v.notes ? `
+              ${(() => {
+                const hasReview = Boolean(v.borrower_review && v.borrower_review.text);
+                const isSingleDesc = !hasReview;
+                return `<div class="lower-flow${isSingleDesc ? ' is-single-desc' : ''}"><div class="editorial-stack ${hasReview ? 'has-review' : 'only-description'}">`;
+              })()}
+                  <div class="disc-description">${escapeHtml(v.notes)}</div>
+                  ${(v.borrower_review && v.borrower_review.text) ? `
+                    <div class="borrower-quote-box">
+                      <div class="borrower-quote-text">“${escapeHtml(v.borrower_review.text)}”</div>
+                      <div class="borrower-quote-meta">
+                        <span>— ${escapeHtml(v.borrower_review.author || requesterName)}${v.borrower_review.updated_at ? ` · ${formatEsDateTimeHtml(v.borrower_review.updated_at)}` : ''}</span>
+                        ${(!SHARED_MODE) ? `<button type="button" class="btn-cancel-red" style="padding:0.2rem 0.5rem; font-size:0.74rem;" onclick="ownerDeleteReview('${v.id}')">Eliminar reseña</button>` : ''}
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+
+              </div>
+            ` : `
+              ${(v.borrower_review && v.borrower_review.text) ? `
+                <div class="editorial-stack has-review">
+                  <div class="borrower-quote-box">
+                    <div class="borrower-quote-text">“${escapeHtml(v.borrower_review.text)}”</div>
+                    <div class="borrower-quote-meta">
+                      <span>— ${escapeHtml(v.borrower_review.author || requesterName)}${v.borrower_review.updated_at ? ` · ${formatEsDateTimeHtml(v.borrower_review.updated_at)}` : ''}</span>
+                      ${(!SHARED_MODE) ? `<button type="button" class="btn-cancel-red" style="padding:0.2rem 0.5rem; font-size:0.74rem;" onclick="ownerDeleteReview('${v.id}')">Eliminar reseña</button>` : ''}
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+
+            `}
+            <div style="margin-top:auto; padding-top:0.65rem; display:flex; justify-content:center;">
+              <button type="button" data-band="${escapeHtml(v.band || '')}" data-title="${escapeHtml(v.title || '')}" style="width:100%; padding:0.42rem 0.7rem; font-size:0.82rem; border-color:rgba(56,189,248,0.45); color:#7dd3fc;" onclick="openSampleModal(this.dataset.band || '', this.dataset.title || '')">Escuchar Muestra</button>
+            </div>
+          </div>
+          ${footerHtml}
+        </article>
+      `;
+    }).join('');
+  }
+
+  function renderWishlist() {
+    const q = document.getElementById('wishSearch').value.toLowerCase().trim();
+    const prio = document.getElementById('wishPriority').value;
+
+    const filtered = wishlist.filter(w => {
+      if (prio !== 'all' && w.priority !== prio) return false;
+      if (q) {
+        const hay = [w.band, w.title, w.year, w.label, w.edition, w.notes].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const grid = document.getElementById('wishlistGrid');
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">Tu lista de deseos está vacía o no coincide con el filtro.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(w => `
+      <article class="card">
+        <div class="cover-wrap">
+          ${w.cover_url
+            ? `<img src="${escapeHtml(toThumbUrl(w.cover_url))}" alt="${escapeHtml(w.title)}" loading="lazy" decoding="async" />`
+            : `<div class="cover-placeholder"></div>`}
+          ${(() => {
+            const p = (w.priority || 'Baja').trim();
+            const pl = p.toLowerCase();
+            const cls = pl === 'alta' ? 'badge-wish-alta' : (pl === 'media' ? 'badge-wish-media' : 'badge-wish-baja');
+            return `<span class="badge-status badge-wish ${cls}">PRIORIDAD: ${escapeHtml(p.toUpperCase())}</span>`;
+          })()}
+          <span class="badge-format">${escapeHtml(w.format || 'LP')}</span>
+          ${w.discogs_id ? `<a class="badge-discogs-link" href="https://www.discogs.com/release/${encodeURIComponent(w.discogs_id)}" target="_blank" rel="noopener">Discogs ↗</a>` : ''}
+        </div>
+        <div class="card-body">
+          <div class="band">${escapeHtml(w.band)}</div>
+          <h3 class="title">${escapeHtml(w.title)}</h3>
+          <div class="meta">${[w.year, w.label, w.edition].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+          ${w.target_price ? `<div class="meta">Objetivo: <strong>${escapeHtml(w.target_price)}</strong></div>` : ''}
+          ${w.notes ? `<div class="disc-description">${escapeHtml(w.notes)}</div>` : ''}
+          <div style="margin-top:auto; padding-top:0.65rem; display:flex; justify-content:center;">
+            <button type="button" data-band="${escapeHtml(w.band || '')}" data-title="${escapeHtml(w.title || '')}" style="width:100%; padding:0.42rem 0.7rem; font-size:0.82rem; border-color:rgba(56,189,248,0.45); color:#7dd3fc;" onclick="openSampleModal(this.dataset.band || '', this.dataset.title || '')">Escuchar Muestra</button>
+          </div>
+        </div>
+        <div class="card-footer">
+          <button onclick="editWish('${w.id}')">Editar</button>
+          <button class="btn-ok" onclick="moveWishToCollection('${w.id}')">Conseguido</button>
+          <button onclick="deleteWish('${w.id}')" style="color:#f87171;">Quitar</button>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function checkDuplicateLabel(r) {
+    const b = (r.band || '').toLowerCase().trim();
+    const t = (r.title || '').toLowerCase().trim();
+    const inCol = vinyls.some(v =>
+      (r.discogs_id && v.discogs_id === r.discogs_id) ||
+      (b && t && v.band.toLowerCase().trim() === b && v.title.toLowerCase().trim() === t)
+    );
+    if (inCol) return 'YA LO TIENES EN TU COLECCIÓN';
+    const inWish = wishlist.some(w =>
+      (r.discogs_id && w.discogs_id === r.discogs_id) ||
+      (b && t && w.band.toLowerCase().trim() === b && w.title.toLowerCase().trim() === t)
+    );
+    if (inWish) return 'YA ESTÁ EN TU LISTA DE DESEOS';
+    return '';
+  }
+
+  async function searchDiscogs(mode) {
+    const barcodeEl = document.getElementById(mode === 'vinyl' ? 'discogsBarcode' : 'wishBarcode');
+    const queryEl = document.getElementById(mode === 'vinyl' ? 'discogsQuery' : 'wishQuery');
+    const resultsEl = document.getElementById(mode === 'vinyl' ? 'discogsResultsVinyl' : 'discogsResultsWish');
+
+    const params = new URLSearchParams();
+    if (barcodeEl.value.trim()) params.set('barcode', barcodeEl.value.trim());
+    if (queryEl.value.trim()) params.set('q', queryEl.value.trim());
+    if (mode === 'vinyl' && !params.toString()) {
+      const b = document.getElementById('band').value.trim();
+      const t = document.getElementById('title').value.trim();
+      if (b) params.set('band', b);
+      if (t) params.set('title', t);
+    }
+
+    if (!params.toString()) {
+      alert('Escribe o escanea un código de barras, o busca banda/álbum.');
+      return;
+    }
+
+    resultsEl.style.display = 'flex';
+    resultsEl.innerHTML = `<div class="meta">Consultando Discogs...</div>`;
+
+    const res = await fetch(`/api/discogs/search?${params.toString()}`);
+    const data = await res.json();
+
+    if (!res.ok || !data.results || !data.results.length) {
+      resultsEl.innerHTML = `<div class="meta">${escapeHtml(data.error || 'No se encontraron ediciones en Discogs.')}</div>`;
+      return;
+    }
+
+    const vinylOnly = data.results.filter(r => {
+      const rawFormats = Array.isArray(r.formats)
+        ? r.formats.map(f => (typeof f === 'string' ? f : (f && (f.name || f.format || '')))).join(' ')
+        : '';
+      const blob = [r.format, rawFormats, r.edition, r.title].filter(Boolean).join(' ').toLowerCase();
+      const hasVinyl = /\b(vinyl|vinilo|lp|12"|10"|7"|flexi-disc|lathe cut)\b/i.test(blob);
+      const hasCdOrOther = /\b(cd|cd-r|cdr|cassette|dvd|blu-ray|sacd|file|mp3|flac)\b/i.test(blob);
+      return hasVinyl && !hasCdOrOther;
+    });
+
+    if (!vinylOnly.length) {
+      resultsEl.innerHTML = `<div class="meta">No se encontraron ediciones en vinilo en Discogs.</div>`;
+      return;
+    }
+
+    resultsEl.innerHTML = vinylOnly.map((r, idx) => {
+      const dup = checkDuplicateLabel(r);
+      return `
+        <div class="discogs-item">
+          ${r.cover_url ? `<img src="${escapeHtml(r.cover_url)}" alt="" />` : ''}
+          <div style="flex:1; min-width:0;">
+            <div><strong>${escapeHtml(r.band || 'Desconocido')}</strong> — ${escapeHtml(r.title)}</div>
+            <div class="meta">${[r.year, r.label, r.edition].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+            ${dup ? `<span class="dup-badge">${dup}</span>` : ''}
+          </div>
+          <button type="button" onclick='applyDiscogsResult(${JSON.stringify(mode)}, ${idx})'>Usar</button>
+        </div>
+      `;
+    }).join('');
+
+    window._lastDiscogsResults = vinylOnly;
+  }
+
+  async function applyDiscogsResult(mode, idx) {
+    const r = (window._lastDiscogsResults || [])[idx];
+    if (!r) return;
+
+    if (mode === 'vinyl') {
+      if (r.discogs_id) document.getElementById('discogs_id').value = r.discogs_id;
+      if (r.band) document.getElementById('band').value = r.band;
+      if (r.title) document.getElementById('title').value = r.title;
+      if (r.year) document.getElementById('year').value = r.year;
+      if (r.label) document.getElementById('label').value = r.label;
+      if (r.edition) document.getElementById('edition').value = r.edition;
+      if (r.format) document.getElementById('format').value = r.format;
+      if (r.genre) document.getElementById('genre').value = r.genre;
+      if (r.cover_url) document.getElementById('cover_url').value = r.cover_url;
+      document.getElementById('discogsResultsVinyl').style.display = 'none';
+      await fetchAndFillSummary('vinyl', false);
+    } else {
+      if (r.discogs_id) document.getElementById('w_discogs_id').value = r.discogs_id;
+      if (r.band) document.getElementById('w_band').value = r.band;
+      if (r.title) document.getElementById('w_title').value = r.title;
+      if (r.year) document.getElementById('w_year').value = r.year;
+      if (r.label) document.getElementById('w_label').value = r.label;
+      if (r.edition) document.getElementById('w_edition').value = r.edition;
+      if (r.format) document.getElementById('w_format').value = r.format;
+      if (r.cover_url) document.getElementById('w_cover').value = r.cover_url;
+      document.getElementById('discogsResultsWish').style.display = 'none';
+      await fetchAndFillSummary('wish', false);
+    }
+  }
+
+  async function toggleScanner(mode) {
+    await stopScanner();
+    const box = document.getElementById(mode === 'vinyl' ? 'scannerBoxVinyl' : 'scannerBoxWish');
+    const video = document.getElementById(mode === 'vinyl' ? 'scannerVideoVinyl' : 'scannerVideoWish');
+    const qrDivId = mode === 'vinyl' ? 'qrReaderVinyl' : 'qrReaderWish';
+    const status = document.getElementById(mode === 'vinyl' ? 'scannerStatusVinyl' : 'scannerStatusWish');
+    const targetInput = document.getElementById(mode === 'vinyl' ? 'discogsBarcode' : 'wishBarcode');
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      alert('Tu navegador no permite acceso a la cámara (requiere HTTPS en Zoraxy).');
+      return;
+    }
+
+    box.style.display = 'block';
+    status.textContent = 'Abriendo cámara trasera...';
+
+    if ('BarcodeDetector' in window) {
+      try {
+        video.style.display = 'block';
+        activeStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        video.srcObject = activeStream;
+        await video.play();
+        const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
+        status.textContent = 'Apunta al código de barras...';
+        scanTimer = setInterval(async () => {
+          try {
+            const codes = await detector.detect(video);
+            if (codes && codes.length > 0 && codes[0].rawValue) {
+              targetInput.value = codes[0].rawValue;
+              await stopScanner();
+              searchDiscogs(mode);
+            }
+          } catch {}
+        }, 350);
+        return;
+      } catch {}
+    }
+
+    video.style.display = 'none';
+    if (typeof Html5Qrcode !== 'undefined') {
+      try {
+        html5QrScanner = new Html5Qrcode(qrDivId);
+        await html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 250, height: 110 } },
+          async (decodedText) => {
+            targetInput.value = decodedText;
+            await stopScanner();
+            searchDiscogs(mode);
+          },
+          () => {}
+        );
+        status.textContent = 'Apunta al código de barras (modo iOS/Safari)...';
+      } catch (err) {
+        status.textContent = 'No se pudo abrir la cámara. Revisa permisos HTTPS en Safari.';
+      }
+    } else {
+      status.textContent = 'No se pudo cargar el lector; escribe el código arriba.';
+    }
+  }
+
+  async function stopScanner() {
+    if (scanTimer) { clearInterval(scanTimer); scanTimer = null; }
+    if (activeStream) {
+      activeStream.getTracks().forEach(t => t.stop());
+      activeStream = null;
+    }
+    if (html5QrScanner) {
+      try {
+        await html5QrScanner.stop();
+        html5QrScanner.clear();
+      } catch {}
+      html5QrScanner = null;
+    }
+    const b1 = document.getElementById('scannerBoxVinyl');
+    const b2 = document.getElementById('scannerBoxWish');
+    if (b1) b1.style.display = 'none';
+    if (b2) b2.style.display = 'none';
+  }
+
+  function openVinylModal(vinyl = null) {
+    stopScanner();
+    document.getElementById('vinylForm').reset();
+    document.getElementById('discogsBarcode').value = '';
+    document.getElementById('discogsQuery').value = '';
+    window._lastDiscogsResults = [];
+    document.getElementById('vinylId').value = '';
+    document.getElementById('discogs_id').value = '';
+    document.getElementById('discogsResultsVinyl').style.display = 'none';
+    document.getElementById('loanHistoryBox').style.display = 'none';
+    document.querySelectorAll('#extrasCheckboxes input').forEach(cb => cb.checked = false);
+
+    if (vinyl) {
+      document.getElementById('vinylModalTitle').textContent = 'Editar Vinilo';
+      document.getElementById('vinylId').value = vinyl.id;
+      document.getElementById('discogs_id').value = vinyl.discogs_id || '';
+      document.getElementById('band').value = vinyl.band || '';
+      document.getElementById('title').value = vinyl.title || '';
+      document.getElementById('year').value = vinyl.year || '';
+      document.getElementById('label').value = vinyl.label || '';
+      document.getElementById('edition').value = vinyl.edition || '';
+      document.getElementById('pressing_color').value = vinyl.pressing_color || '';
+      document.getElementById('matrix_runout').value = vinyl.matrix_runout || '';
+      document.getElementById('speed').value = vinyl.speed || '33⅓ RPM';
+      document.getElementById('format').value = vinyl.format || 'LP';
+      document.getElementById('genre').value = vinyl.genre || '';
+      document.getElementById('condition').value = vinyl.condition || 'NM (Near Mint)';
+      document.getElementById('cover_url').value = vinyl.cover_url || '';
+      document.getElementById('extras_detail').value = vinyl.extras_detail || '';
+      document.getElementById('notes').value = vinyl.notes || '';
+
+      (vinyl.extras || []).forEach(ext => {
+        const cb = document.querySelector(`#extrasCheckboxes input[value="${CSS.escape(ext)}"]`);
+        if (cb) cb.checked = true;
+      });
+
+      const loan = vinyl.loan || {};
+      const stVal = getVinylStatus(vinyl);
+      document.getElementById('vinyl_status').value = stVal;
+      document.getElementById('requester').value = vinyl.requester || loan.borrower || (stVal === 'PEDIDO' ? 'Javi Zapata' : '');
+      document.getElementById('is_loaned').checked = stVal === 'PRESTADO';
+      document.getElementById('borrower').value = loan.borrower || '';
+      document.getElementById('loan_date').value = loan.date || new Date().toISOString().slice(0, 10);
+      document.getElementById('lent_items').value = loan.lent_items || '';
+
+      if (vinyl.loan_history && vinyl.loan_history.length) {
+        document.getElementById('loanHistoryBox').style.display = 'block';
+        document.getElementById('loanHistoryList').innerHTML = vinyl.loan_history.map(h =>
+          `<li><strong>${escapeHtml(h.borrower)}</strong> (${escapeHtml(h.date_out)} → ${escapeHtml(h.date_in)})${h.lent_items ? `: ${escapeHtml(h.lent_items)}` : ''}</li>`
+        ).join('');
+      }
+    } else {
+      document.getElementById('vinylModalTitle').textContent = 'Añadir Vinilo';
+      document.getElementById('loan_date').value = new Date().toISOString().slice(0, 10);
+    }
+
+    toggleLoanFields();
+    document.getElementById('vinylModal').classList.add('open');
+    requestAnimationFrame(() => scrollModalToTop('vinylModal'));
+  }
+
+  function openWishModal(wish = null) {
+    stopScanner();
+    document.getElementById('wishForm').reset();
+    document.getElementById('wishBarcode').value = '';
+    document.getElementById('wishQuery').value = '';
+    window._lastDiscogsResults = [];
+    document.getElementById('wishId').value = '';
+    const wPrio = document.getElementById('w_priority');
+    if (wPrio && !wish) {
+      wPrio.value = 'Baja';
+    }
+    document.getElementById('w_discogs_id').value = '';
+    document.getElementById('discogsResultsWish').style.display = 'none';
+
+    if (wish) {
+      document.getElementById('wishModalTitle').textContent = 'Editar Lista de Deseos';
+      document.getElementById('wishId').value = wish.id;
+      document.getElementById('w_discogs_id').value = wish.discogs_id || '';
+      document.getElementById('w_band').value = wish.band || '';
+      document.getElementById('w_title').value = wish.title || '';
+      document.getElementById('w_year').value = wish.year || '';
+      document.getElementById('w_label').value = wish.label || '';
+      document.getElementById('w_edition').value = wish.edition || '';
+      document.getElementById('w_priority').value = wish.priority || 'Baja';
+      document.getElementById('w_format').value = wish.format || 'LP';
+      document.getElementById('w_price').value = wish.target_price || '';
+      document.getElementById('w_cover').value = wish.cover_url || '';
+      document.getElementById('w_notes').value = wish.notes || '';
+    } else {
+      document.getElementById('wishModalTitle').textContent = 'Añadir a Lista de Deseos';
+    }
+
+    document.getElementById('wishModal').classList.add('open');
+    requestAnimationFrame(() => scrollModalToTop('wishModal'));
+  }
+
+  function closeModal(id) {
+    stopScanner();
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function onVinylStatusChange() {
+    const st = document.getElementById('vinyl_status').value;
+    const isLoaned = st === 'PRESTADO';
+    document.getElementById('is_loaned').checked = isLoaned;
+    document.getElementById('loanFields').style.display = isLoaned ? 'grid' : 'none';
+    document.getElementById('borrower').required = isLoaned;
+    if (isLoaned && !document.getElementById('borrower').value.trim()) {
+      document.getElementById('borrower').value = document.getElementById('requester').value.trim();
+    }
+    if (!document.getElementById('loan_date').value) {
+      document.getElementById('loan_date').value = new Date().toISOString().slice(0, 10);
+    }
+  }
+
+  function toggleLoanFields() {
+    const checked = document.getElementById('is_loaned').checked;
+    document.getElementById('loanFields').style.display = checked ? 'grid' : 'none';
+    document.getElementById('borrower').required = checked;
+  }
+
+  function editVinyl(id) {
+    const v = vinyls.find(item => item.id === id);
+    if (v) openVinylModal(v);
+  }
+
+  function editWish(id) {
+    const w = wishlist.find(item => item.id === id);
+    if (w) openWishModal(w);
+  }
+
+  async function saveVinyl(e) {
+    e.preventDefault();
+    const id = document.getElementById('vinylId').value;
+    const extras = Array.from(document.querySelectorAll('#extrasCheckboxes input:checked')).map(cb => cb.value);
+    const chosenStatus = document.getElementById('vinyl_status').value;
+    const requesterVal = document.getElementById('requester').value.trim();
+    const isLoaned = chosenStatus === 'PRESTADO' || document.getElementById('is_loaned').checked;
+    const borrowerVal = (document.getElementById('borrower').value.trim() || requesterVal);
+
+    const payload = {
+      status: chosenStatus,
+      requester: chosenStatus === 'EN CASA' ? '' : (requesterVal || borrowerVal),
+      discogs_id: document.getElementById('discogs_id').value,
+      band: document.getElementById('band').value,
+      title: document.getElementById('title').value,
+      year: document.getElementById('year').value,
+      label: document.getElementById('label').value,
+      edition: document.getElementById('edition').value,
+      pressing_color: document.getElementById('pressing_color').value,
+      matrix_runout: document.getElementById('matrix_runout').value,
+      speed: document.getElementById('speed').value,
+      format: document.getElementById('format').value,
+      genre: document.getElementById('genre').value,
+      condition: document.getElementById('condition').value,
+      cover_url: document.getElementById('cover_url').value,
+      extras,
+      extras_detail: document.getElementById('extras_detail').value,
+      notes: document.getElementById('notes').value,
+      loan: {
+        is_loaned: isLoaned,
+        borrower: isLoaned ? borrowerVal : '',
+        date: isLoaned ? document.getElementById('loan_date').value : '',
+        lent_items: isLoaned ? document.getElementById('lent_items').value : ''
+      }
+    };
+
+    await fetch(id ? `/api/vinyls/${id}` : '/api/vinyls', {
+      method: id ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    closeModal('vinylModal');
+    fetchVinyls();
+  }
+
+  async function setVinylStatus(id, nextStatus) {
+    const v = vinyls.find(item => item.id === id);
+    if (!v) return;
+    const reqName = (v.requester || (v.loan && v.loan.borrower) || 'Javi Zapata').trim();
+    const body = {
+      ...v,
+      status: nextStatus,
+      requester: nextStatus === 'EN CASA' ? '' : reqName,
+      loan: nextStatus === 'PRESTADO'
+        ? {
+            is_loaned: true,
+            borrower: reqName,
+            date: (v.loan && v.loan.date) || new Date().toISOString().slice(0, 10),
+            lent_items: (v.loan && v.loan.lent_items) || ''
+          }
+        : { is_loaned: false, borrower: '', date: '', lent_items: '' }
+    };
+    await fetch(`/api/vinyls/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    fetchVinyls();
+  }
+
+  function onGuestRequesterChange(id) {
+    const sel = document.getElementById(`reqSelect_${id}`);
+    const inp = document.getElementById(`reqCustom_${id}`);
+    if (sel && inp) {
+      inp.style.display = sel.value === '__custom__' ? 'inline-block' : 'none';
+      if (sel.value === '__custom__') inp.focus();
+    }
+  }
+
+  function toggleReviewEditor(id, forceState = null) {
+    const box = document.getElementById(`revBox_${id}`);
+    if (!box) return;
+    const nextShow = forceState === null ? (box.style.display === 'none') : Boolean(forceState);
+    box.style.display = nextShow ? 'block' : 'none';
+    if (nextShow) {
+      updateReviewCounter(id);
+      const ta = document.getElementById(`revInput_${id}`);
+      if (ta) ta.focus();
+    }
+  }
+
+  function updateReviewCounter(id) {
+    const ta = document.getElementById(`revInput_${id}`);
+    const cnt = document.getElementById(`revCount_${id}`);
+    if (!ta || !cnt) return;
+    const maxLen = 220;
+    if (ta.value.length > maxLen) {
+      ta.value = ta.value.slice(0, maxLen);
+    }
+    const rem = maxLen - ta.value.length;
+    cnt.textContent = `Quedan ${rem} ${rem === 1 ? 'carácter' : 'caracteres'}`;
+    cnt.classList.toggle('warn', rem <= 20);
+  }
+
+  async function guestSaveReview(id) {
+    const ta = document.getElementById(`revInput_${id}`);
+    if (!ta) return;
+    const text = ta.value.trim();
+    if (!text) {
+      alert('Escribe algo en la reseña antes de grabarla.');
+      return;
+    }
+    const res = await fetch(`/api/public/${encodeURIComponent(SHARE_TOKEN)}/vinyls/${encodeURIComponent(id)}/review`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'No se pudo grabar la reseña');
+      return;
+    }
+    fetchVinyls();
+  }
+
+  async function guestDeleteReview(id) {
+    if (!confirm('¿Eliminar esta reseña?')) return;
+    const res = await fetch(`/api/public/${encodeURIComponent(SHARE_TOKEN)}/vinyls/${encodeURIComponent(id)}/review`, {
+      method: 'DELETE'
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'No se pudo eliminar la reseña');
+      return;
+    }
+    fetchVinyls();
+  }
+
+  async function ownerDeleteReview(id) {
+    if (!confirm('¿Eliminar la reseña del prestatario en este disco?')) return;
+    const res = await fetch(`/api/vinyls/${encodeURIComponent(id)}/review`, {
+      method: 'DELETE'
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'No se pudo eliminar la reseña');
+      return;
+    }
+    fetchVinyls();
+  }
+
+  async function guestRequestVinyl(id, action) {
+    let requester = 'Javi Zapata';
+    if (action === 'request') {
+      const sel = document.getElementById(`reqSelect_${id}`);
+      const inp = document.getElementById(`reqCustom_${id}`);
+      if (sel && sel.value === '__custom__') {
+        requester = (inp && inp.value.trim()) || '';
+        if (!requester) {
+          alert('Indica el nombre de quien hace la petición.');
+          return;
+        }
+      } else if (sel) {
+        requester = sel.value;
+      }
+    }
+    const res = await fetch(`/api/public/${encodeURIComponent(SHARE_TOKEN)}/vinyls/${encodeURIComponent(id)}/request`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, requester })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'No se pudo actualizar la petición');
+      return;
+    }
+    fetchVinyls();
+  }
+
+  async function quickReturn(id) {
+    const v = vinyls.find(item => item.id === id);
+    if (!v) return;
+    if (!confirm(`¿Marcar "${v.band} - ${v.title}" como devuelto por ${v.loan.borrower}?`)) return;
+    await fetch(`/api/vinyls/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...v, status: 'EN CASA', requester: '', loan: { is_loaned: false, borrower: '', date: '', lent_items: '' } })
+    });
+    fetchVinyls();
+  }
+
+  async function deleteVinyl(id) {
+    const v = vinyls.find(item => item.id === id);
+    if (!v || !confirm(`¿Eliminar "${v.band} - ${v.title}"?`)) return;
+    await fetch(`/api/vinyls/${id}`, { method: 'DELETE' });
+    fetchVinyls();
+  }
+
+  async function saveWish(e) {
+    e.preventDefault();
+    const id = document.getElementById('wishId').value;
+    const payload = {
+      discogs_id: document.getElementById('w_discogs_id').value,
+      band: document.getElementById('w_band').value,
+      title: document.getElementById('w_title').value,
+      year: document.getElementById('w_year').value,
+      label: document.getElementById('w_label').value,
+      edition: document.getElementById('w_edition').value,
+      priority: document.getElementById('w_priority').value,
+      format: document.getElementById('w_format').value,
+      target_price: document.getElementById('w_price').value,
+      cover_url: document.getElementById('w_cover').value,
+      notes: document.getElementById('w_notes').value,
+    };
+    await fetch(id ? `/api/wishlist/${id}` : '/api/wishlist', {
+      method: id ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    closeModal('wishModal');
+    fetchWishlist();
+  }
+
+  async function moveWishToCollection(id) {
+    await fetch(`/api/wishlist/${id}/move-to-collection`, { method: 'POST' });
+    await Promise.all([fetchVinyls(), fetchWishlist()]);
+  }
+
+  async function deleteWish(id) {
+    await fetch(`/api/wishlist/${id}`, { method: 'DELETE' });
+    fetchWishlist();
+  }
+
+  async function openShareModal() {
+    document.getElementById('shareCopyStatus').textContent = '';
+    document.getElementById('shareModal').classList.add('open');
+    requestAnimationFrame(() => scrollModalToTop('shareModal'));
+    const res = await fetch('/api/share/token');
+    const data = await res.json();
+    document.getElementById('shareLinkInput').value = `${window.location.origin}${data.path}`;
+  }
+
+  async function regenerateShareLink() {
+    if (!confirm('¿Generar un nuevo enlace? El enlace compartido anteriormente dejará de funcionar.')) return;
+    const res = await fetch('/api/share/token', { method: 'POST' });
+    const data = await res.json();
+    document.getElementById('shareLinkInput').value = `${window.location.origin}${data.path}`;
+    document.getElementById('shareCopyStatus').textContent = 'Nuevo enlace generado.';
+  }
+
+  async function copyShareLink() {
+    const input = document.getElementById('shareLinkInput');
+    input.select();
+    try {
+      await navigator.clipboard.writeText(input.value);
+      document.getElementById('shareCopyStatus').textContent = 'Enlace copiado al portapapeles.';
+    } catch {
+      document.execCommand('copy');
+      document.getElementById('shareCopyStatus').textContent = 'Enlace copiado.';
+    }
+  }
+
+  async function openStatsModal() {
+    document.getElementById('statsModal').classList.add('open');
+    requestAnimationFrame(() => scrollModalToTop('statsModal'));
+    const res = await fetch('/api/stats');
+    const s = await res.json();
+
+    const labelsHtml = s.by_label.length
+      ? s.by_label.map(x => `<div class="stat-row"><span>${escapeHtml(x.label)}</span><strong>${x.count}</strong></div>`).join('')
+      : `<div class="meta">Sin datos todavía.</div>`;
+
+    const formatsHtml = s.by_format.map(x => `<span class="tag">${escapeHtml(x.format)}: ${x.count}</span>`).join('');
+
+    document.getElementById('statsContent').innerHTML = `
+      <div class="tags" style="margin-bottom:1rem;">
+        <span class="tag">Total: ${s.total}</span>
+        <span class="tag">En casa: ${s.in_shelf}</span>
+        <span class="tag">Prestados: ${s.loaned}</span>
+        <span class="tag">Sellos distintos: ${s.unique_labels}</span>
+      </div>
+      <label>Por formato</label>
+      <div class="tags" style="margin:0.4rem 0 1rem;">${formatsHtml}</div>
+      <label>Por sello discográfico</label>
+      <div style="margin-top:0.4rem; max-height:320px; overflow-y:auto;">${labelsHtml}</div>
+    `;
+  }
+
+  async function uploadCover(e, targetInputId) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch('/api/upload-cover', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (data.url) document.getElementById(targetInputId).value = data.url;
+    else alert('Error al subir la imagen');
+  }
+
+  async function importJSON(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      if (!Array.isArray(parsed)) throw new Error();
+      if (!confirm(`Se van a restaurar ${parsed.length} vinilos (sobrescribirá el catálogo actual). ¿Continuar?`)) return;
+      const res = await fetch('/api/import/json', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(parsed)
+      });
+      if (res.ok) fetchVinyls();
+    } catch {
+      alert('El archivo JSON no es válido.');
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  init();
+
+  let sampleQueue = [];
+  let sampleIdx = -1;
+  let sampleTimer = null;
+  let sampleRemaining = 0;
+
+  function getSampleLimitSeconds() {
+    const sel = document.getElementById('sampleSecondsSelect');
+    const val = parseInt(sel ? sel.value : '15', 10);
+    return Number.isFinite(val) && val > 0 ? val : 15;
+  }
+
+  function clearSampleTimer() {
+    if (sampleTimer) {
+      clearInterval(sampleTimer);
+      sampleTimer = null;
+    }
+  }
+
+  function updateSampleCountdownUi() {
+    const el = document.getElementById('sampleCountdown');
+    if (!el) return;
+    if (sampleIdx < 0 || !sampleQueue[sampleIdx]) {
+      el.textContent = '-- s';
+      return;
+    }
+    el.textContent = `${Math.max(0, Math.ceil(sampleRemaining))} s`;
+  }
+
+  function renderSampleTrackList() {
+    const listEl = document.getElementById('sampleTrackList');
+    if (!listEl) return;
+    if (!sampleQueue.length) {
+      listEl.innerHTML = `<div class="meta">No se encontraron canciones para este disco en la carpeta de música.</div>`;
+      return;
+    }
+    listEl.innerHTML = sampleQueue.map((t, i) => {
+      const isCur = i === sampleIdx;
+      return `
+        <div class="sample-track-item ${isCur ? 'active' : ''}">
+          <div style="min-width:0; flex:1;">
+            <div style="font-weight:${isCur ? '700' : '500'}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${i + 1}. ${escapeHtml(t.title)}</div>
+            ${t.album_folder ? `<div class="meta" style="font-size:0.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(t.album_folder)}</div>` : ''}
+          </div>
+          <button type="button" style="padding:0.28rem 0.55rem; font-size:0.76rem;" onclick="playSampleTrackAt(${i})">${isCur ? 'Reproduciendo' : 'Escuchar'}</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  async function playSampleTrackAt(idx) {
+    clearSampleTimer();
+    const audio = document.getElementById('sampleAudioPlayer');
+    if (!audio) return;
+    if (idx < 0 || idx >= sampleQueue.length) {
+      sampleIdx = -1;
+      audio.pause();
+      audio.removeAttribute('src');
+      sampleRemaining = 0;
+      updateSampleCountdownUi();
+      renderSampleTrackList();
+      return;
+    }
+    sampleIdx = idx;
+    const track = sampleQueue[idx];
+    const limitSec = getSampleLimitSeconds();
+    sampleRemaining = limitSec;
+    updateSampleCountdownUi();
+    renderSampleTrackList();
+
+    audio.pause();
+    audio.src = `/api/sample-stream/${encodeURIComponent(track.token)}`;
+    audio.currentTime = 0;
+
+    try {
+      await audio.play();
+    } catch {}
+
+    const btn = document.getElementById('sampleToggleBtn');
+    if (btn) btn.textContent = 'Pausar';
+
+    const startedAt = Date.now();
+    sampleTimer = setInterval(() => {
+      if (audio.paused) return;
+      const elapsed = (Date.now() - startedAt) / 1000;
+      sampleRemaining = Math.max(0, limitSec - elapsed);
+      updateSampleCountdownUi();
+      if (sampleRemaining <= 0) {
+        clearSampleTimer();
+        playNextSampleTrack(false);
+      }
+    }, 200);
+  }
+
+  function playNextSampleTrack(manual) {
+    if (!sampleQueue.length) return;
+    if (sampleIdx + 1 < sampleQueue.length) {
+      playSampleTrackAt(sampleIdx + 1);
+    } else if (!manual) {
+      playSampleTrackAt(-1);
+    } else {
+      playSampleTrackAt(0);
+    }
+  }
+
+  function toggleSamplePlayPause() {
+    const audio = document.getElementById('sampleAudioPlayer');
+    const btn = document.getElementById('sampleToggleBtn');
+    if (!audio) return;
+    if (!audio.src && sampleQueue.length) {
+      playSampleTrackAt(sampleIdx >= 0 ? sampleIdx : 0);
+      return;
+    }
+    if (audio.paused) {
+      audio.play().catch(() => {});
+      if (btn) btn.textContent = 'Pausar';
+    } else {
+      audio.pause();
+      if (btn) btn.textContent = 'Reanudar';
+    }
+  }
+
+  function onSampleSecondsChange() {
+    if (sampleIdx >= 0) {
+      playSampleTrackAt(sampleIdx);
+    }
+  }
+
+  async function openSampleModal(band, title) {
+    const backdrop = document.getElementById('sampleModal');
+    const titleEl = document.getElementById('sampleModalTitle');
+    const subEl = document.getElementById('sampleModalSub');
+    const listEl = document.getElementById('sampleTrackList');
+    if (!backdrop) return;
+
+    clearSampleTimer();
+    sampleQueue = [];
+    sampleIdx = -1;
+    sampleRemaining = 0;
+    updateSampleCountdownUi();
+
+    if (titleEl) titleEl.textContent = `${band || 'Banda'} — ${title || 'Álbum'}`;
+    if (subEl) subEl.textContent = `Muestras limitadas a ${getSampleLimitSeconds()} s por canción`;
+    if (listEl) listEl.innerHTML = `<div class="meta">Buscando canciones en la biblioteca...</div>`;
+
+    backdrop.classList.add('open');
+
+    try {
+      const qs = new URLSearchParams({ band: band || '', title: title || '' });
+      const res = await fetch(`/api/sample-tracks?${qs.toString()}`);
+      const data = await res.json();
+      sampleQueue = Array.isArray(data.tracks) ? data.tracks : [];
+      if (subEl) {
+        subEl.textContent = sampleQueue.length
+          ? `${sampleQueue.length} pistas encontradas · ${getSampleLimitSeconds()} s por muestra`
+          : 'Sin pistas coincidentes en la carpeta de música';
+      }
+      renderSampleTrackList();
+      if (sampleQueue.length) {
+        playSampleTrackAt(0);
+      }
+    } catch {
+      if (listEl) listEl.innerHTML = `<div class="meta">Error al consultar las pistas del disco.</div>`;
+    }
+  }
+
+  function closeSampleModal() {
+    clearSampleTimer();
+    const audio = document.getElementById('sampleAudioPlayer');
+    if (audio) {
+      audio.pause();
+      audio.removeAttribute('src');
+    }
+    sampleQueue = [];
+    sampleIdx = -1;
+    sampleRemaining = 0;
+    updateSampleCountdownUi();
+    const backdrop = document.getElementById('sampleModal');
+    if (backdrop) backdrop.classList.remove('open');
+  }
+
+  (function bindSampleAudioEvents() {
+    const audio = document.getElementById('sampleAudioPlayer');
+    if (audio) {
+      audio.addEventListener('ended', () => {
+        clearSampleTimer();
+        playNextSampleTrack(false);
+      });
+    }
+  })();
+
+
+
+  let _quadTapCount = 0;
+  let _quadTapTimer = null;
+
+  function handleCornerUnlock(e) {
+    const x = typeof e.clientX === 'number' ? e.clientX : 0;
+    const y = typeof e.clientY === 'number' ? e.clientY : 0;
+    const inTopRightQuadrant = (x >= window.innerWidth * 0.5) && (y <= window.innerHeight * 0.5);
+
+    if (!inTopRightQuadrant) {
+      _quadTapCount = 0;
+      if (_quadTapTimer) {
+        clearTimeout(_quadTapTimer);
+        _quadTapTimer = null;
+      }
+      return;
+    }
+
+    _quadTapCount += 1;
+    if (_quadTapTimer) clearTimeout(_quadTapTimer);
+    _quadTapTimer = setTimeout(() => {
+      _quadTapCount = 0;
+      _quadTapTimer = null;
+    }, 650);
+
+    if ((e.detail && e.detail >= 3) || _quadTapCount >= 3) {
+      _quadTapCount = 0;
+      if (_quadTapTimer) {
+        clearTimeout(_quadTapTimer);
+        _quadTapTimer = null;
+      }
+      const el = document.getElementById('blackCoverOverlay');
+      if (el) el.style.display = 'none';
+    }
+  }
+
+
+
+  function toThumbUrl(url) {
+    if (!url) return '';
+    if (url.startsWith('/covers/')) {
+      return '/thumbs/' + url.slice('/covers/'.length);
+    }
+    return url;
+  }
+
+</script>
+
+<div class="sample-modal-backdrop" id="sampleModal" onclick="if(event.target.id==='sampleModal') closeSampleModal()">
+  <div class="sample-modal">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; border-bottom:1px solid var(--border); padding-bottom:0.6rem;">
+      <div>
+        <div style="font-size:0.76rem; color:#38bdf8; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">Muestra de audio</div>
+        <h3 id="sampleModalTitle" style="margin:0.15rem 0 0; font-size:1.05rem;"></h3>
+        <div id="sampleModalSub" class="meta" style="margin-top:0.15rem;"></div>
+      </div>
+      <button type="button" onclick="closeSampleModal()">✕</button>
+    </div>
+
+    <div class="sample-controls">
+      <div style="display:flex; align-items:center; gap:0.45rem;">
+        <label for="sampleSecondsSelect" class="meta" style="margin:0;">Duración/tema:</label>
+        <select id="sampleSecondsSelect" onchange="onSampleSecondsChange()" style="padding:0.28rem 0.45rem; font-size:0.82rem;">
+          <option value="10">10 s</option>
+          <option value="15" selected>15 s</option>
+          <option value="20">20 s</option>
+          <option value="30">30 s</option>
+        </select>
+      </div>
+      <div style="display:flex; align-items:center; gap:0.45rem;">
+        <span id="sampleCountdown" style="font-size:0.82rem; font-weight:700; color:#38bdf8; min-width:58px; text-align:right;">-- s</span>
+        <button type="button" id="sampleToggleBtn" onclick="toggleSamplePlayPause()">Pausar</button>
+        <button type="button" onclick="playNextSampleTrack(true)">Siguiente</button>
+      </div>
+    </div>
+
+    <audio id="sampleAudioPlayer" preload="metadata" style="display:none;"></audio>
+    <div id="sampleTrackList" class="sample-track-list">
+      <div class="meta">Buscando pistas en la biblioteca...</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

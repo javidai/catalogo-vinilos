@@ -1,0 +1,13 @@
+services:
+  vinilos-app:
+    build: .
+    container_name: catalogo-vinilos
+    restart: unless-stopped
+    ports:
+      - "8092:5000"
+    volumes:
+      - ./data:/app/data
+      # - /ruta/a/tu/musica:/music:ro
+    environment:
+      - TZ=Europe/Madrid
+      - DISCOGS_TOKEN=${DISCOGS_TOKEN}
